@@ -5,7 +5,6 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
-import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
@@ -33,10 +32,7 @@ class VPadService : Service() {
         createNotificationChannel()
         startForeground(
             NOTIFICATION_ID,
-            buildNotification("Emulating Gamepad via Shizuku..."),
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
-            else 0
+            buildNotification("Emulating Gamepad via Shizuku...")
         )
 
         // Initialize Shizuku on IO thread, then show overlay on Main thread

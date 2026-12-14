@@ -1,12 +1,17 @@
 package dev.vpad.controller
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.core.tween
@@ -24,6 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -58,6 +64,14 @@ fun VPadApp() {
     val navController = rememberNavController()
     val context = LocalContext.current
     val repo = remember { SettingsRepository(context) }
+    val startVPadService = remember(context) {
+        { context.startForegroundService(Intent(context, VPadService::class.java)) }
+    }
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) {
+        startVPadService()
+    }
 
     NavHost(
         navController = navController,
@@ -70,7 +84,18 @@ fun VPadApp() {
         composable("home") {
             HomeScreen(
                 onNavigateToSettings = { navController.navigate("settings") },
-                onStartService = { context.startForegroundService(Intent(context, VPadService::class.java)) },
+                onStartService = {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                        ContextCompat.checkSelfPermission(
+                            context,
+                            Manifest.permission.POST_NOTIFICATIONS
+                        ) != PackageManager.PERMISSION_GRANTED
+                    ) {
+                        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    } else {
+                        startVPadService()
+                    }
+                },
                 onStopService  = { context.stopService(Intent(context, VPadService::class.java)) }
             )
         }
