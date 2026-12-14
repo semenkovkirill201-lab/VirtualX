@@ -30,7 +30,7 @@ Disclaimer: Games shown in screenshots are for demonstration purposes only and b
 ## Getting Started
 
 1. **Prerequisites**
-   - Android Studio Flamingo (or newer).
+   - Android Studio with JDK 21 and Android SDK Platform 35.
    - Android device with API 26+.
    - Shizuku installed and granted root/privileged access (required for input injection).
 

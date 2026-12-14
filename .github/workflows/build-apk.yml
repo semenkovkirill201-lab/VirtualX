@@ -29,15 +29,15 @@ jobs:
       - name: Build debug APK
         run: ./gradlew assembleDebug --no-daemon
 
-      - name: Install APK on Android 13 emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 33
-          target: google_apis
-          arch: x86_64
-          profile: pixel_2
-          disable-animations: true
-          script: adb install app/build/outputs/apk/debug/app-debug.apk
+      - name: Verify APK metadata and signature
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          BADGING="$ANDROID_HOME/build-tools/35.0.0/aapt"
+          APKSIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          "$BADGING" dump badging "$APK" | tee /tmp/apk-badging.txt
+          grep -F "sdkVersion:'26'" /tmp/apk-badging.txt
+          grep -F "targetSdkVersion:'33'" /tmp/apk-badging.txt
+          "$APKSIGNER" verify --verbose "$APK"
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
@@ -45,3 +45,15 @@ jobs:
           name: VirtualX-debug
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+      - name: Install APK on Android 13 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: adb install app/build/outputs/apk/debug/app-debug.apk
