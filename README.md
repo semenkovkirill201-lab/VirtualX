@@ -46,6 +46,18 @@ Disclaimer: Games shown in screenshots are for demonstration purposes only and b
    - Open the app, enable the overlay permission, and toggle the floating pill.
    - Use the Settings screen to enable gyroscope aiming and adjust sensitivity.
 
+## Permissions and privacy
+
+- The overlay permission displays the floating gamepad controls over other apps.
+- The Accessibility Service dispatches gestures for configured controls and can optionally filter volume keys for macros. It does not retrieve window content or monitor accessibility events.
+- Shizuku is used, only after the user grants its permission, to access Android's input service for virtual gamepad and touch input.
+- The app does not request internet access and does not download executable files.
+- Foreground service and notification permissions support the persistent gamepad overlay while it is active.
+
+Play Protect may scrutinize sideloaded apps that use accessibility, overlay, or privileged input APIs. These permissions support VirtualX's advertised controls; do not disable Play Protect to install the app. Review the source and only install builds from a source you trust.
+
+`assembleDebug` creates a debuggable APK signed with the local debug key for testing. Do not distribute that APK as a production release. Production builds should be signed with the developer's private release key and distributed with clear permission disclosures.
+
 ## Contribution
 
 Feel free to open issues or submit pull requests. Please follow these steps:
